@@ -33,6 +33,36 @@ RSpec.describe CharacterSearchService do
     expect(search('after').to_a).to eq([character])
   end
 
+  describe 'ordering characters who share a name' do
+    def cast(name, role:, user_count:)
+      create(:character, name:).tap do |character|
+        MediaCharacter.create!(character:, role:, media: create(:anime, user_count:))
+      end
+    end
+
+    it 'puts the one from the more popular media first' do
+      # Made in this order because, left to itself, the search returns the newest first
+      famous = cast('Sakura', role: :main, user_count: 1000)
+      obscure = cast('Sakura', role: :main, user_count: 10)
+
+      expect(search('sakura').order('_score' => :desc).to_a).to eq([famous, obscure])
+    end
+
+    it 'puts a main character ahead of a supporting one from somewhat bigger media' do
+      lead = cast('Sakura', role: :main, user_count: 1000)
+      supporting = cast('Sakura', role: :supporting, user_count: 3000)
+
+      expect(search('sakura').order('_score' => :desc).to_a).to eq([lead, supporting])
+    end
+
+    it 'puts a well-known character ahead of an obscure one whose whole name matches' do
+      famous = cast('Sakura Haruno', role: :main, user_count: 1000)
+      obscure = cast('Sakura', role: :main, user_count: 10)
+
+      expect(search('sakura').order('_score' => :desc).to_a).to eq([famous, obscure])
+    end
+  end
+
   it 'leaves out characters which have been destroyed' do
     create(:character, name: 'Departed').destroy!
 

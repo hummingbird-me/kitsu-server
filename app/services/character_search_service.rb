@@ -33,11 +33,25 @@ class CharacterSearchService < TypesenseSearchService
           'names.*' => 2,
           'other_names' => 1
         }
+      ).set(
+        # Typesense would otherwise put every character called just "Sakura" ahead of Sakura
+        # Haruno, for matching the whole name. Popularity is the better way to tell them apart.
+        prioritize_exact_match: false,
+        prioritize_num_matching_fields: false
       )
       query = apply_order_to(query) if orders
       query = apply_page_to(query)
       query = apply_per_to(query)
       query
     end
+  end
+
+  def apply_order_to(scope)
+    # Plenty of characters share a name, so among equally good matches the best-known comes first
+    sorts = orders.flat_map do |field, direction|
+      tiebreak = field == '_text_match' ? [['popularity', direction]] : []
+      [[field, direction], *tiebreak]
+    end
+    scope.sort(sorts.to_h)
   end
 end

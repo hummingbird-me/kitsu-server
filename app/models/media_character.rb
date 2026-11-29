@@ -8,6 +8,9 @@ class MediaCharacter < ApplicationRecord
 
   validates :role, presence: true
 
+  # A character's popularity in search comes from the media it is linked to
+  after_commit { TypesenseCharactersIndex.index_one(character_id) }
+
   def rails_admin_label
     character.canonical_name
   end
