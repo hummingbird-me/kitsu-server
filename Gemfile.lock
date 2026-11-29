@@ -815,7 +815,7 @@ GEM
     typesense (2.0.0)
       oj (~> 3.16)
       typhoeus (~> 1.4)
-    typesensual (1.0.0)
+    typesensual (1.1.0)
       activesupport (>= 6.1.5)
       paint (>= 2.0.0)
       typesense (>= 0.13.0)
