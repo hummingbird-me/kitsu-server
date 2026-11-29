@@ -44,8 +44,8 @@ class TypesenseCharactersIndex < TypesenseBaseIndex
   # how many users have each one in their library. A main role counts for more, or the supporting
   # cast of a huge show would outrank the lead of a merely big one.
   #
-  # ponytail: only refreshed when the character is indexed (a name change, a change to its media
-  # links, a reindex), so it drifts as libraries grow. Reindex on a schedule if that shows.
+  # It is only worked out when the character is indexed (a name change, a change to its media
+  # links), so CharacterReindexWorker rebuilds the index weekly to catch up with library counts.
   #
   # @return [Hash<Integer, Integer>] popularity by character id; absent if it has no media
   def popularity_of(ids)

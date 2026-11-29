@@ -51,6 +51,9 @@ production:
     TheTvdbWeeklyWorker:
       # Once a week
       cron: '0 0 0 * * SUN'
+    CharacterReindexWorker:
+      # Once a week, a few hours after the daily reset of the counts it adds up
+      cron: '0 0 3 * * SUN'
     PostgresSequenceWorker:
       # Once a day
       cron: '0 0 0 * * *'
