@@ -52,6 +52,8 @@ RSpec.describe CharacterReindexWorker do
     allow(index).to receive(:collection).and_call_original
     reindex(2.weeks.ago)
     character = create(:character, name: 'Spike Spiegel')
+    # Typesense refuses the search until a character in the index has media
+    MediaCharacter.create!(character:, media: create(:anime))
     search = -> { CharacterSearchService.new({ name: ['spike'] }, {}).to_a }
 
     expect { reindex(1.week.ago) }.not_to change(&search).from([character])

@@ -5,6 +5,8 @@ require 'rails_helper'
 RSpec.describe CharactersController do
   describe '#index' do
     describe 'with filter[name]' do
+      include_context 'with a character who has media'
+
       def search_ids(params = {})
         get :index, params: { filter: { name: 'findable' }, **params }
         JSON.parse(response.body)['data'].map { |found| found['id'].to_i }

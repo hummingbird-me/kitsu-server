@@ -29,9 +29,11 @@ class CharacterSearchService < TypesenseSearchService
       query = TypesenseCharactersIndex.search(
         query: filters[:name]&.join(' ') || '',
         query_by: {
-          'canonical_name' => 3,
-          'names.*' => 2,
-          'other_names' => 1
+          'canonical_name' => 4,
+          'names.*' => 3,
+          'other_names' => 2,
+          # So that "ichigo bleach" finds the Ichigo who is in Bleach
+          'media_titles.*' => 1
         }
       ).set(
         # Typesense would otherwise put every character called just "Sakura" ahead of Sakura

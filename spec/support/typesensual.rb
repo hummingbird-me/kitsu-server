@@ -26,3 +26,14 @@ RSpec.configure do |config|
     end
   end
 end
+
+# Typesense refuses a search of `media_titles.*` until some character in the index has media, so
+# specs which search characters start with one who does
+RSpec.shared_context 'with a character who has media' do
+  before do
+    MediaCharacter.create!(
+      character: create(:character, name: 'Ein'),
+      media: create(:anime, titles: { en_jp: 'Cowboy Bebop' })
+    )
+  end
+end
