@@ -29,10 +29,10 @@ module RailsAdmin
             return {} if value.blank?
 
             section = 'en'
-            texts = value.each_line.each_with_object({ 'en' => '' }) do |line, obj|
+            texts = value.each_line.each_with_object({ 'en' => +'' }) do |line, obj|
               if line.start_with?('==')
                 section = line[2..-1].strip
-                obj[section] = ''
+                obj[section] = +''
               else
                 obj[section] << line
               end
