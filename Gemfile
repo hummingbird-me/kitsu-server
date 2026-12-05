@@ -139,7 +139,6 @@ gem 'pghero'
 gem 'pg_query' # pghero indexes
 gem 'rails_admin'
 gem 'sassc-rails' # used by rails admin
-gem 'sinatra' # used by sidekiq/web
 
 group :development, :test do
   gem 'dead_end' # Better error messages for missing `end`
