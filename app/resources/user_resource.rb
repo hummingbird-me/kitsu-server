@@ -101,48 +101,8 @@ class UserResource < BaseResource
     records.where(id: current_user&.id) || User.none
   }
 
-  def self._search_service
-    UserSearchService if Flipper[:typesense_user_search].enabled?(User.current)
-  end
-
-  def self._paginator
-    if Flipper[:typesense_user_search].enabled?(User.current)
-      :universal
-    else
-      JSONAPI.configuration.default_paginator
-    end
-  end
-
-  index UsersIndex::User
-  query :query,
-    mode: :query,
-    apply: ->(values, _ctx) {
-      {
-        bool: {
-          should: [
-            {
-              multi_match: {
-                fields: %w[name^2 past_names],
-                query: values.join(' '),
-                fuzziness: 2,
-                max_expansions: 15,
-                prefix_length: 1
-              }
-            },
-            {
-              multi_match: {
-                fields: %w[name^2 past_names],
-                query: values.join(' '),
-                boost: 10
-              }
-            },
-            {
-              match_phrase_prefix: {
-                name: values.join(' ')
-              }
-            }
-          ]
-        }
-      }
-    }
+  # Typesense hookup
+  search_with UserSearchService
+  paginator :universal
+  query :query
 end

@@ -57,50 +57,10 @@ class GroupResource < BaseResource
     member.permissions.create!(permission: :owner)
   end
 
-  def self._search_service
-    GroupSearchService if Flipper[:typesense_group_search].enabled?(User.current)
-  end
-
-  def self._paginator
-    if Flipper[:typesense_group_search].enabled?(User.current)
-      :universal
-    else
-      JSONAPI.configuration.default_paginator
-    end
-  end
-
-  index GroupsIndex::Group
-  query :query,
-    mode: :query,
-    apply: ->(values, _ctx) {
-      {
-        bool: {
-          should: [
-            {
-              multi_match: {
-                fields: %w[name^4 tagline^2 about],
-                query: values.join(' '),
-                fuzziness: 2,
-                max_expansions: 15,
-                prefix_length: 1
-              }
-            },
-            {
-              multi_match: {
-                fields: %w[name^4 tagline^2 about],
-                query: values.join(' '),
-                boost: 10
-              }
-            },
-            {
-              match_phrase_prefix: {
-                name: values.join(' ')
-              }
-            }
-          ]
-        }
-      }
-    }
+  # Typesense hookup
+  search_with GroupSearchService
+  paginator :universal
+  query :query
 
   log_verb do |action|
     next unless action == :update
