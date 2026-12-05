@@ -154,7 +154,7 @@ jobs:
 
     steps:
     - name: Install Sentry CLI
-      run: curl -sL https://sentry.io/get-cli/ | bash
+      run: npm install -g sentry@4
     - name: Set up Docker Buildx
       uses: docker/setup-buildx-action@v2
     - name: Checkout Repository
@@ -171,9 +171,9 @@ jobs:
         echo "version=${GITHUB_SHA::8}" >> $GITHUB_ENV
         echo "${GITHUB_SHA::8}" > .version
     - name: Report Release to Sentry
-      run: sentry-cli releases new ${{ env.version }}
+      run: sentry release create ${{ env.version }}
     - name: Add Commits to Sentry Release
-      run: sentry-cli releases set-commits --auto ${{ env.version }}
+      run: sentry release set-commits ${{ env.version }} --auto
 
     - name: Build Docker Image
       uses: docker/build-push-action@v4
@@ -186,7 +186,7 @@ jobs:
 
     - name: Finalize Sentry Release
       if: success()
-      run: sentry-cli releases finalize ${{ env.version }}
+      run: sentry release finalize ${{ env.version }}
 
   deploy:
     name: Deploy to Staging
