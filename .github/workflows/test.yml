@@ -127,7 +127,7 @@ jobs:
       run: |
         bundle exec rake graphql:dump_schema
 
-    - uses: actions/upload-artifact@v4
+    - uses: actions/upload-artifact@v7
       with:
         name: graphql-schema-${{ matrix.ruby }}
         path: schema.graphql
