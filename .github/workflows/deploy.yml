@@ -17,7 +17,7 @@ jobs:
       run: sudo snap install yq
 
     - name: Checkout Repository
-      uses: actions/checkout@v2
+      uses: actions/checkout@v7
       with:
         token: ${{ secrets.SENKO_SAN_KEY }}
         repository: hummingbird-me/kitsu-ops
